@@ -156,13 +156,25 @@ Masoud Keramati, Ondrechen Research Group, Northeastern University.
 
 ## Citing
 
-If you use this software, please cite the THEMATICS and POOL papers of the Ondrechen
-group, APBS, and (if used) ConCavity:
+If you use POOL, or results obtained with it, in your work, please cite:
 
-* Ondrechen, Clifton & Ringe, *PNAS* 98, 12473 (2001) — THEMATICS
-* Tong, Wei, Murga, Ondrechen & Williams, *PLoS Comput. Biol.* 5, e1000266 (2009) — POOL
-* Jurrus et al., *Protein Science* 27, 112 (2018) — APBS
-* Capra, Laskowski, Thornton, Singh & Funkhouser, *PLoS Comput. Biol.* 5, e1000585 (2009) — ConCavity
+1. Tong W, Wei Y, Murga LF, Ondrechen MJ, Williams RJ. Partial order optimum likelihood
+   (POOL): maximum likelihood prediction of protein active site residues using 3D structure
+   and sequence properties. *PLoS Comput. Biol.* 2009; 5(1): e1000266.
+   https://doi.org/10.1371/journal.pcbi.1000266
+2. Keramati M, Ruffner LA, Begay SC, Beuning PJ, Ondrechen MJ. Distal residues contribute to
+   enzymatic catalysis in human phosphoglucose isomerase through modulation of dynamics and
+   electrostatics. *J. Chem. Phys.* 2025; 163(1): 015101. https://doi.org/10.1063/5.0274141
+3. Somarowthu S, Brodkin HR, D'Aquino JAD, Ringe D, Ondrechen MJ, Beuning PJ. A tale of two
+   isomerases: compact versus extended active sites in ketosteroid isomerase and
+   phosphoglucose isomerase. *Biochemistry* 2011; 50(43): 9283–9295.
+   https://doi.org/10.1021/bi201089v
+
+This pipeline also uses these programs; please cite them too:
+
+* APBS: Jurrus et al., *Protein Science* 27, 112 (2018)
+* ConCavity (if used): Capra, Laskowski, Thornton, Singh & Funkhouser, *PLoS Comput. Biol.*
+  5, e1000585 (2009)
 
 ## License
 
