@@ -1,0 +1,96 @@
+THEMATICS + POOL  --  how to run
+================================
+
+Works on Linux (a laptop, a workstation or a computing cluster).
+
+In the commands below:
+  - replace 1abc with the name of your own PDB file (without .pdb)
+  - replace 8 with the number of CPU cores you want to use
+
+
+1) Get the code
+
+    git clone https://github.com/MJchemist/POOL.git
+    cd POOL
+    export TP=$PWD
+
+   (No git? On the GitHub page click "Code" -> "Download ZIP", unzip it,
+   and cd into the unzipped folder instead.)
+
+
+2) Install conda (only if you don't have it yet)
+
+   Install Miniforge: https://github.com/conda-forge/miniforge
+   On a computing cluster, conda is often already available as a module,
+   e.g. "module load miniforge" or "module load anaconda" (ask your admin).
+
+
+3) Create the environment (first time only), then activate it
+
+    conda env create -f environment.yml
+    conda activate thematics-pool
+
+   If "conda activate" asks you to run "conda init", use this instead:
+
+    source activate thematics-pool
+
+
+4) Put a copy of your PDB file in a new folder and go into it
+
+    mkdir my_run
+    cp /path/to/1abc.pdb my_run/
+    cd my_run
+
+   /path/to/1abc.pdb is where your PDB file is now.
+   Tip: to get the full path of a folder, go into it with cd and type pwd.
+
+
+5) Run the pipeline
+
+    python3 $TP/run_thematics.py --pdb 1abc.pdb --nproc 8
+    python3 $TP/pool.py 1abc
+
+   The first command is the slow one (APBS electrostatics): from under an
+   hour for a small protein to several hours for a large one. It prints its
+   progress and ends with "THEMATICS files ready for POOL". The second
+   command takes a few minutes.
+
+   On a cluster, run these on a compute node (not the login node), e.g. in
+   an interactive or batch job, and set --nproc to the number of cores you
+   asked for.
+
+
+6) Results
+
+    head -20 1abc.bm4ranks            (THEMATICS)
+    head -20 1abc.tcranks             (THEMATICS + ConCavity)
+
+
+Next time (new terminal)
+------------------------
+
+No "conda env create" again:
+
+    conda activate thematics-pool
+    cd /path/to/POOL
+    export TP=$PWD
+
+and continue from step 4.
+
+
+Options
+-------
+
+Hydrogen minimization (TINKER-like, slower) -- add --relax-h:
+
+    python3 $TP/run_thematics.py --pdb 1abc.pdb --nproc 8 --relax-h
+
+Many PDB files at once -- put them all in one folder, cd into it, then:
+
+    python3 $TP/multi_pool.py --jobs 1 --nproc 8
+
+Try it first on the included example (1CEZ):
+
+    cd $TP/examples/1cez
+    python3 $TP/run_thematics.py --pdb 1cez.pdb --nproc 8
+    python3 $TP/pool.py 1cez

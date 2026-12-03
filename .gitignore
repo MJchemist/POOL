@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# run outputs (examples are run in place)
+examples/*/*
+!examples/*/*.pdb
+apbs_work/
+prep_work/
+
+# ConCavity build products (the prebuilt bin/x86_64/concavity IS tracked)
+third_party/concavity/**/*.o
+third_party/concavity/**/*.a
+third_party/concavity/lib/
+*~

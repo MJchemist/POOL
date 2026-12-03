@@ -1,0 +1,8 @@
+name: thematics-pool
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.9
+  - numpy
+  - apbs          # electrostatics (required)
+  - openmm        # optional: prep_thematics.py --relax-h

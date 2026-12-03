@@ -1,0 +1,173 @@
+# POOL
+
+An open-source Python implementation of the **THEMATICS + POOL** pipeline for predicting
+catalytic and functionally important residues in protein structures (Ondrechen group,
+Northeastern University).
+
+The original pipeline depended on TINKER, UHBD, compiled Fortran/C utilities and Java
+programs. This version replaces all of them with Python, using **APBS** for the
+electrostatics and, optionally, **OpenMM** for TINKER-style hydrogen relaxation and
+**ConCavity** for pocket information.
+
+```
+raw PDB ──► run_thematics.py ──► PDBID.mom, .s, .pka, ... ──► pool.py ──► PDBID.bm4ranks
+                                                                       └─► PDBID.tcranks (+ConCavity)
+```
+
+---
+
+## Requirements (Linux)
+
+| | needed for | install |
+|---|---|---|
+| Python ≥ 3.9 + numpy | everything | conda / pip |
+| [APBS](https://www.poissonboltzmann.org/) (`apbs` on `PATH`) | electrostatics (step 2) | `conda install -c conda-forge apbs` |
+| [OpenMM](https://openmm.org/) | optional `--relax-h` | `conda install -c conda-forge openmm` |
+| [ConCavity](https://compbio.cs.princeton.edu/concavity/) (Capra et al. 2009, GPL-3.0) | optional ConCavity rankings | **bundled** in `third_party/concavity/` (see below) |
+
+The quickest setup:
+
+```bash
+git clone https://github.com/MJchemist/POOL.git
+cd POOL
+conda env create -f environment.yml
+conda activate thematics-pool
+```
+
+No Java, TINKER, UHBD or lab-specific binaries are needed.
+
+### ConCavity
+
+ConCavity is included (source, `COPYING`, and a prebuilt x86-64 Linux binary in
+`third_party/concavity/bin/x86_64/concavity`). `pool.py` finds it by itself, in this order:
+
+1. `--concavity PATH`
+2. a `concavity` executable in the folder where you run POOL
+3. the bundled `third_party/concavity/bin/x86_64/concavity`
+4. `concavity` on your `PATH`
+
+The prebuilt binary needs the system OpenGL libraries `libGL.so.1` and `libGLU.so.1`
+(present on most Linux desktops; on minimal servers install e.g. `libgl1 libglu1-mesa` on
+Debian/Ubuntu or `mesa-libGL mesa-libGLU` on RHEL/Rocky). If it still does not run,
+rebuild it (needs a C++ compiler and the OpenGL/GLU/freeglut development packages, e.g.
+`libglu1-mesa-dev freeglut3-dev`):
+
+```bash
+cd third_party/concavity && make
+```
+
+Without a working ConCavity, POOL still runs and writes the THEMATICS-only ranking.
+
+---
+
+## Quick start (example: 1CEZ)
+
+Step-by-step instructions are also in `instruction.txt` / `instruction.pdf`.
+
+```bash
+cd examples/1cez
+python3 ../../run_thematics.py --pdb 1cez.pdb --nproc 8
+python3 ../../pool.py 1cez                       # uses the bundled ConCavity
+```
+
+Results:
+
+| file | ranking |
+|---|---|
+| `1cez.bm4ranks` | THEMATICS only (buffer range + M4) |
+| `1cez.tcranks` | THEMATICS + ConCavity (empty if ConCavity is unavailable) |
+| `1cez.ibm4ranks`, `1cez.TICranks` | with INTREPID (not ported yet; empty) |
+
+Each line: `probability  residue-number  residue  PDBID`, highest first.
+
+The electrostatics step (two APBS solves per titratable site) dominates the run time;
+on a cluster run it inside a batch job and set `--nproc` to the number of cores.
+
+---
+
+## What each step does
+
+### `run_thematics.py` — THEMATICS (replaces makeinput + TINKER hbuild + `pkaS-dosbs.csh`)
+
+| step | script | output |
+|---|---|---|
+| prep | `prep_thematics.py` | `pkaSH.pdb`, `sitesinpr.pdb`, `PDBID.map` — heavy atoms kept exactly as in the input, united-atom hydrogens built (optionally relaxed with OpenMM/OPLS-UA, `--relax-h`) |
+| apbs | `apbs_pool.py` | `pkaS-potentials` — site–site interactions and self terms from APBS (protein dielectric 20, 150 mM, 293 K) |
+| hybrid | `hybrid.py` | `hybrid.out` — titration curves, hybrid (cluster + mean-field) method, pH −15…30 |
+| chart | `hyb2chart.py` | `hybrid.chart` |
+| tables | `maketable.py`, `stats.py` | `PDBID.pka .mom .s .ioniz.list .hybrid.der .hybrid.exc .quan .M3/.M4.stat ...` |
+
+Restart from a later step with `--from STEP` (e.g. `--from hybrid`). Other options:
+`--relax-h`, `--pdie`, `--ph START STOP STEP`, `--params`, `--nproc`.
+
+### `pool.py` — POOL (replaces `newPOOLTIC.sh`, `ConCavity.sh` and the Java classifiers)
+
+Buffer-range and M4 features (and ConCavity scores, if available) are converted to
+probabilities with the trained tables in `pool_tables/` and combined into rankings.
+Options: `--concavity PATH`, `--tables DIR`, `--keep`.
+
+### Many structures: `multi_pool.py`
+
+Put the `.pdb` files in one folder and run, from that folder:
+
+```bash
+python3 /path/to/POOL/multi_pool.py --jobs 4 --nproc 8
+```
+
+Each `XXXX.pdb` gets its own folder `XXXX/` (the original file is copied, not moved),
+and `run_thematics.py` + `pool.py` run inside it; `--jobs` proteins run at once, each
+using `--nproc` APBS processes (about jobs × nproc cores in total). Logs go to
+`XXXX/run.log`; a summary of finished/failed proteins is printed at the end.
+Also: `--concavity PATH`, `--relax-h`, `--pdie`, `--ph`, `--from STEP`, `--skip-done`
+(skip proteins that already have `XXXX.bm4ranks`, to resume an interrupted batch).
+
+### Helpers
+
+* `make_map.py` — residue map, only for runs made with `prep_thematics.py --keep-numbering`.
+
+---
+
+## Fidelity to the original pipeline
+
+Each stage was ported from the original programs (sources where available, otherwise
+the compiled binaries) and checked file-by-file on 1CEZ:
+
+* `hybrid.py`, `hyb2chart.py`, `maketable.py`, `stats.py`: byte-identical to UHBD's
+  `my_hybrid`, `hyb2chart`, `MakeTable`, `Stats` (given the same `pkaS-potentials`).
+* `pool.py`: every intermediate and final ranking byte-identical to the Java/C POOL
+  (including original quirks such as CA-based distances in the NI and buffer-range
+  indices, Java number formatting and `sort -nr` tie order under `en_US.UTF-8`).
+* `prep_thematics.py`: identical site list, residue map and heavy atoms to the TINKER
+  route; hydrogen positions agree to ~0.05 Å (fixed) / ~0.15 Å (rotatable, with
+  `--relax-h`); TINKER's dynamics is stochastic, so exact hydrogens are not reproducible.
+* `apbs_pool.py`: APBS instead of UHBD. Site–site interactions agree with UHBD to ~1 %;
+  self terms follow UHBD's definition (Born + background) but are sensitive to the
+  different grids/surfaces, so pKa values and rankings can differ somewhat from UHBD runs.
+
+Known limitations: INTREPID is not ported; the ConCavity mapping assumes a single chain
+(as in the original); multi-chain structures with repeated residue numbers are not
+supported by the residue labelling (`make_map.py` warns).
+
+---
+
+## Author
+
+Masoud Keramati, Ondrechen Research Group, Northeastern University.
+
+## Citing
+
+If you use this software, please cite the THEMATICS and POOL papers of the Ondrechen
+group, APBS, and (if used) ConCavity:
+
+* Ondrechen, Clifton & Ringe, *PNAS* 98, 12473 (2001) — THEMATICS
+* Tong, Wei, Murga, Ondrechen & Williams, *PLoS Comput. Biol.* 5, e1000266 (2009) — POOL
+* Jurrus et al., *Protein Science* 27, 112 (2018) — APBS
+* Capra, Laskowski, Thornton, Singh & Funkhouser, *PLoS Comput. Biol.* 5, e1000585 (2009) — ConCavity
+
+## License
+
+The code in this repository is MIT — see [`LICENSE`](LICENSE).
+
+`third_party/concavity/` is ConCavity by Capra et al., distributed unchanged under its own
+license, the GNU GPL v3 (see `third_party/concavity/COPYING`). It is a separate program
+that `pool.py` runs as an external executable; it is not linked into this code.
