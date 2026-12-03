@@ -165,7 +165,7 @@ If you use POOL, or results obtained with it, in your work, please cite:
 2. Keramati M, Ruffner LA, Begay SC, Beuning PJ, Ondrechen MJ. Distal residues contribute to
    enzymatic catalysis in human phosphoglucose isomerase through modulation of dynamics and
    electrostatics. *J. Chem. Phys.* 2025; 163(1): 015101. https://doi.org/10.1063/5.0274141
-3. Somarowthu S, Brodkin HR, D'Aquino JAD, Ringe D, Ondrechen MJ, Beuning PJ. A tale of two
+3. Somarowthu S, Brodkin HR, D'Aquino JA, Ringe D, Ondrechen MJ, Beuning PJ. A tale of two
    isomerases: compact versus extended active sites in ketosteroid isomerase and
    phosphoglucose isomerase. *Biochemistry* 2011; 50(43): 9283–9295.
    https://doi.org/10.1021/bi201089v
