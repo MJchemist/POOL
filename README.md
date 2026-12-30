@@ -100,7 +100,7 @@ on a cluster run it inside a batch job and set `--nproc` to the number of cores.
 
 | step | script | output |
 |---|---|---|
-| prep | `prep_thematics.py` | `pkaSH.pdb`, `sitesinpr.pdb`, `PDBID.map` — heavy atoms kept exactly as in the input, united-atom hydrogens built (optionally relaxed with OpenMM/OPLS-UA, `--relax-h`) |
+| prep | `prep_thematics.py` | `pkaSH.pdb`, `sitesinpr.pdb`, `PDBID.map` — heavy atoms kept exactly as in the input (a missing C-terminal OXT is added), disulfide-bonded Cys (CSS) not titrated, united-atom hydrogens built (optionally relaxed with OpenMM/OPLS-UA, `--relax-h`) |
 | apbs | `apbs_pool.py` | `pkaS-potentials` — site–site interactions and self terms from APBS (protein dielectric 20, 150 mM, 293 K) |
 | hybrid | `hybrid.py` | `hybrid.out` — titration curves, hybrid (cluster + mean-field) method, pH −15…30 |
 | chart | `hyb2chart.py` | `hybrid.chart` |

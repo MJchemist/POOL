@@ -771,10 +771,12 @@ def emit(residues, params_names, params_atoms, out_pdb, out_sites, his_tautomer=
         fh.write("HEADER\n")
         for idx, r in enumerate(residues):
             base3 = r.resname.upper().rstrip("NC")[:3]
-            base3 = {"HIS": "HIS", "CSS": "CYS", "CYX": "CYS"}.get(base3, base3)
+            # Disulfide-bonded Cys (CSS) have no SH proton and are not titrated,
+            # as in the original makeinput/Tinker route; only free Cys (CYS) are sites.
+            disulfide = base3 in ("CSS", "CYX")
             if idx in nterm:
                 _emit_site_mem(fh, r, NTERM_ATOM[0])
-            if base3 in SITE_ATOM:
+            if base3 in SITE_ATOM and not disulfide:
                 _emit_site_mem(fh, r, SITE_ATOM[base3][0])
             if idx in cterm:
                 _emit_site_mem(fh, r, CTERM_ATOM[0])
