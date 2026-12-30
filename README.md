@@ -94,6 +94,21 @@ on a cluster run it inside a batch job and set `--nproc` to the number of cores.
 
 ---
 
+## How residues are prepared
+
+`prep_thematics.py` (run automatically as the first step of `run_thematics.py`) follows the
+original THEMATICS protocol:
+
+* **Titratable sites:** Lys, Arg, His, Asp, Glu, Tyr, free Cys, and the N- and C-termini.
+* **Disulfide-bonded cysteines are not titrated.** Cys residues in a disulfide bond (named
+  `CSS`) have no SH proton, so, as in the original pipeline, only free Cys (`CYS`) are
+  titratable sites. Disulfides are detected from the structure (S–S distance).
+* **Missing C-terminal oxygen is added.** Crystal structures often lack the C-terminal `OXT`
+  atom; it is built in the carboxylate plane (as TINKER did), so the C-terminus is complete.
+* **Terminal His removed:** a His at either end of the chain is removed, as in the original
+  protocol.
+* Heavy atoms are otherwise kept exactly as in the input PDB; hydrogens are added.
+
 ## What each step does
 
 ### `run_thematics.py` — THEMATICS (replaces makeinput + TINKER hbuild + `pkaS-dosbs.csh`)
