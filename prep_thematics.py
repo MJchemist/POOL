@@ -560,6 +560,17 @@ def build_all_hydrogens(residues, nterm, cterm, params_atoms):
     from collections import Counter
     for r in residues:
         r.atoms = [a for a in r.atoms if not _is_h(a)]
+    # Crystal structures often lack the C-terminal OXT. Like Tinker, add it: in the
+    # CA-C-O plane, 1.25 A from C, pointing away from both CA and O (~120 deg to each).
+    for idx in cterm:
+        r = residues[idx]
+        CA, C, O = _get(r, "CA"), _get(r, "C"), _get(r, "O")
+        if (r.resname, "OXT") in params_atoms and not _get(r, "OXT") and CA and C and O:
+            d = _norm(tuple(a + b for a, b in zip(_norm(_sub(_xyz(C), _xyz(CA))),
+                                                  _norm(_sub(_xyz(C), _xyz(O))))))
+            p = tuple(c + 1.25 * x for c, x in zip(_xyz(C), d))
+            r.atoms.append(dict(name="OXT", x=p[0], y=p[1], z=p[2], element="O"))
+            sys.stderr.write("added missing OXT to C-terminus %s %s\n" % (r.resname, r.resseq))
     grid = _Grid(residues)
     built = Counter()
     grid12 = [30.0 * k for k in range(12)]
