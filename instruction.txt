@@ -3,6 +3,10 @@ THEMATICS + POOL  --  how to run
 
 Works on Linux (a laptop, a workstation or a computing cluster).
 
+NOTE: ConCavity (the THEMATICS + ConCavity ranking, .tcranks) works on Linux
+only. On Mac or Windows you get the THEMATICS ranking (.bm4ranks) and an
+empty .tcranks. On Windows, use WSL (Windows Subsystem for Linux) to get both.
+
 In the commands below:
   - replace 1abc with the name of your own PDB file (without .pdb)
   - replace 8 with the number of CPU cores you want to use
@@ -64,6 +68,8 @@ In the commands below:
 
     head -20 1abc.bm4ranks            (THEMATICS)
     head -20 1abc.tcranks             (THEMATICS + ConCavity)
+
+   (1abc.tcranks is empty on Mac/Windows: ConCavity runs on Linux only.)
 
 
 Next time (new terminal)

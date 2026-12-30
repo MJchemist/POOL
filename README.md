@@ -58,6 +58,15 @@ cd third_party/concavity && make
 
 Without a working ConCavity, POOL still runs and writes the THEMATICS-only ranking.
 
+**Mac and Windows:** the bundled ConCavity is a Linux (x86-64) program, so it does **not**
+run on macOS or Windows. There, POOL still runs but writes only the THEMATICS ranking
+(`PDBID.bm4ranks`); `PDBID.tcranks` stays empty. To get the ConCavity ranking:
+
+* **Windows:** run the whole pipeline inside WSL (Windows Subsystem for Linux), where it
+  works as on Linux (install `libgl1 libglu1-mesa` with `apt`).
+* **Mac:** run `pool.py` on a Linux machine or cluster, or build ConCavity from the
+  included source (not tested on macOS).
+
 ---
 
 ## Quick start (example: 1CEZ)
