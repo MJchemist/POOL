@@ -6,7 +6,7 @@
 run_thematics.py -- the whole THEMATICS stage in Python: no UHBD, no Tinker.
 
 Replaces  makeinput + <id>.hbuild.csh + pkaS-dosbs.csh  (and the UHBD utilities it
-called). Produces every file newPOOLTIC.sh / POOL reads.
+called). Produces every file POOL (pool.py) reads.
 
     python3 run_thematics.py --pdb 1cez.pdb [--params pkaS.dat] [--nproc 32]
 
@@ -19,7 +19,7 @@ Steps (all scripts are expected next to this one):
               sitesinpr.pdb -> <id>.pkaS-sitesinpr.pdb (pkaS-sitesinpr.pdb kept too)
   6 tables    maketable.py <id>  -> <id>.pka .mom .s .ioniz.list .hybrid.der .hybrid.exc
               stats.py <id>      -> <id>.quan .M3.stat .M4.stat .M3/.M4.StDev.Q1
-Then run POOL as before:   ./newPOOLTIC.sh <id>
+Then run POOL:   python3 pool.py <id>
 
 Use --from STEP to restart at a step (files from the earlier steps must exist), e.g.
 --from hybrid with an existing pkaS-potentials.
@@ -117,7 +117,7 @@ def main():
         run([py, S("maketable.py"), pid])
         run([py, S("stats.py"), pid])
 
-    print("\nTHEMATICS files ready for POOL:  ./newPOOLTIC.sh %s" % pid, flush=True)
+    print("\nTHEMATICS files ready for POOL:  python3 %s %s" % (S("pool.py"), pid), flush=True)
 
 
 if __name__ == "__main__":
