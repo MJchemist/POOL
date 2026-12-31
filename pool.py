@@ -25,6 +25,7 @@ identical to those of the original pipeline.
 """
 import math
 import os
+import platform
 import sys
 from fractions import Fraction
 from decimal import Decimal
@@ -589,15 +590,19 @@ def m4_branch(pid, d, tables):
     sort_nr(os.path.join(d, pid + ".prob"), os.path.join(d, pid + ".m4rank"))
 
 
-BUNDLED_CONCAVITY = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                 "third_party", "concavity", "bin", "x86_64", "concavity")
+_CC_BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                       "third_party", "concavity", "bin")
+# ConCavity's makefile puts the executable in bin/<uname -m>: x86_64 on Linux,
+# arm64 on an Apple Silicon Mac. Look for this machine's build first.
+BUNDLED_CONCAVITY = [os.path.join(_CC_BIN, platform.machine(), "concavity"),
+                     os.path.join(_CC_BIN, "x86_64", "concavity")]
 
 
 def find_concavity(given=None, run_dir="."):
     """ConCavity executable, in this order:
        1. --concavity PATH            (must exist, else stop)
        2. ./concavity in the folder where POOL runs
-       3. the copy bundled with this repo: third_party/concavity/bin/x86_64/concavity
+       3. the copy bundled with this repo: third_party/concavity/bin/<arch>/concavity
        4. `concavity` on PATH
     Always returned as an absolute path (ConCavity runs inside the protein folder)."""
     import shutil
@@ -607,8 +612,9 @@ def find_concavity(given=None, run_dir="."):
         if not ok(p):
             raise SystemExit("ERROR: --concavity %s is not an executable file" % p)
         return p, "--concavity"
-    for p, how in ((os.path.join(os.path.abspath(run_dir), "concavity"), "run folder"),
-                   (BUNDLED_CONCAVITY, "bundled")):
+    cand = [(os.path.join(os.path.abspath(run_dir), "concavity"), "run folder")]
+    cand += [(p, "bundled") for p in BUNDLED_CONCAVITY]
+    for p, how in cand:
         if ok(p):
             return p, how
     p = shutil.which("concavity")

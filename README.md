@@ -43,7 +43,8 @@ ConCavity is included (source, `COPYING`, and a prebuilt x86-64 Linux binary in
 
 1. `--concavity PATH`
 2. a `concavity` executable in the folder where you run POOL
-3. the bundled `third_party/concavity/bin/x86_64/concavity`
+3. the bundled `third_party/concavity/bin/<arch>/concavity` (`x86_64` is shipped
+   prebuilt; `arm64` appears if you build it yourself on an Apple Silicon Mac)
 4. `concavity` on your `PATH`
 
 The prebuilt binary needs the system OpenGL libraries `libGL.so.1` and `libGLU.so.1`
@@ -58,14 +59,29 @@ cd third_party/concavity && make
 
 Without a working ConCavity, POOL still runs and writes the THEMATICS-only ranking.
 
-**Mac and Windows:** the bundled ConCavity is a Linux (x86-64) program, so it does **not**
-run on macOS or Windows. There, POOL still runs but writes only the THEMATICS ranking
-(`PDBID.bm4ranks`); `PDBID.tcranks` stays empty. To get the ConCavity ranking:
+**Windows:** the prebuilt binary is a Linux (x86-64) program and does not run on Windows.
+Run the whole pipeline inside WSL (Windows Subsystem for Linux), where it works as on
+Linux (install `libgl1 libglu1-mesa` with `apt`). Without ConCavity, POOL still writes the
+THEMATICS ranking (`PDBID.bm4ranks`) but leaves `PDBID.tcranks` empty.
 
-* **Windows:** run the whole pipeline inside WSL (Windows Subsystem for Linux), where it
-  works as on Linux (install `libgl1 libglu1-mesa` with `apt`).
-* **Mac:** run `pool.py` on a Linux machine or cluster, or build ConCavity from the
-  included source (not tested on macOS).
+**Mac:** the prebuilt Linux binary does not run, but the included source builds on macOS.
+You need the Xcode command line tools (`xcode-select --install`); GLUT and OpenGL come
+with the system. One extra flag is needed, because the 2009 code uses narrowing
+initialisers that Clang rejects by default:
+
+```bash
+cd third_party/concavity
+make opt USER_CFLAGS="-Wno-c++11-narrowing"
+```
+
+This writes `third_party/concavity/bin/arm64/concavity` (or `bin/x86_64/` on an Intel Mac),
+which `pool.py` then picks up on its own. Takes a couple of minutes and prints a lot of
+warnings; what matters is that the last line links the executable.
+
+The macOS build was checked against 1CEZ: `bm4ranks`, `ibm4ranks` and `TICranks` come out
+identical to the Linux run, and `tcranks` has the same top 100 in the same order. A few
+positions further down the list swap places, because the raw ConCavity scores differ in
+the fourth decimal between the two builds.
 
 ---
 
@@ -204,6 +220,9 @@ This pipeline also uses these programs; please cite them too:
 
 The code in this repository is MIT — see [`LICENSE`](LICENSE).
 
-`third_party/concavity/` is ConCavity by Capra et al., distributed unchanged under its own
-license, the GNU GPL v3 (see `third_party/concavity/COPYING`). It is a separate program
-that `pool.py` runs as an external executable; it is not linked into this code.
+`third_party/concavity/` is ConCavity by Capra et al., under its own license, the GNU
+GPL v3 (see `third_party/concavity/COPYING`). It is a separate program that `pool.py` runs
+as an external executable; it is not linked into this code. Two lines of
+`apps/concavity/concavity.C` were changed so that it compiles with Clang and so that the
+per-residue `.scores` file carries PDB residue numbers rather than a 1..N index, which is
+what POOL's mapping step expects (the Linux binary shipped here already behaves this way).

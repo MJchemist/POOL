@@ -9,6 +9,8 @@ apbs_work/
 prep_work/
 
 # ConCavity build products (the prebuilt bin/x86_64/concavity IS tracked)
+third_party/concavity/bin/*
+!third_party/concavity/bin/x86_64
 third_party/concavity/**/*.o
 third_party/concavity/**/*.a
 third_party/concavity/lib/

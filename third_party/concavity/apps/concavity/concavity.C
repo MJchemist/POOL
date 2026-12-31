@@ -278,7 +278,7 @@ WriteResidueScores(PDBFile *file, R3Grid *grid, RNLength max_distance, RNLength 
 
   char pdb_id[1024];
   // note that .pdb has already been removed
-  char *s = strrchr(file->Name(), '/');
+  const char *s = strrchr(file->Name(), '/');
   (s) ? strcpy(pdb_id, s + 1) : strcpy(pdb_id, file->Name());
 
   // Write a JSD file for each chain
@@ -362,7 +362,7 @@ WriteResidueScores(PDBFile *file, R3Grid *grid, RNLength max_distance, RNLength 
 
       // Write residue to file
       //fprintf(fp, "%d %c %g 0/0\n", j+1, aminoacid->Letter(), conservation);
-      fprintf(fp, "%d %c %g\n", j+1, aminoacid->Letter(), conservation);
+      fprintf(fp, "%d %c %g\n", residue->Sequence(), aminoacid->Letter(), conservation);
 
 
       // put score in each atom's TempFactor field for printing
