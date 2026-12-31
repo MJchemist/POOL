@@ -73,13 +73,38 @@ class Residue:
         self.atoms = []          # list of dicts: name,x,y,z,element
 
 
+def best_altlocs(path):
+    """For every atom that has alternate locations, the altloc code carrying the highest
+    occupancy. A PDB file lists altlocs alphabetically, not by occupancy, so altloc A is
+    not always the dominant conformer (7NEI chain B is one example: its catalytic Ser131
+    is altloc B at 0.68, against altloc A at 0.32). Ties keep the one listed first."""
+    best = {}
+    with open(path) as fh:
+        for line in fh:
+            if not line.startswith("ATOM"):
+                continue
+            alt = line[16:17]
+            if alt in (" ", ""):
+                continue
+            key = (line[21:22].strip(), line[22:26].strip(), line[26:27].strip(),
+                   line[12:16].strip())
+            try:
+                occ = float(line[54:60])
+            except ValueError:
+                occ = 0.0
+            if key not in best or occ > best[key][0]:
+                best[key] = (occ, alt)
+    return dict((k, v[1]) for k, v in best.items())
+
+
 def read_pdb_residues(path):
     """Residues from ATOM records. HETATM (waters, ligands, ions) is skipped -- pkaS.dat
-    has no parameters for them -- and only the first alternate location of an atom is
-    kept, so the heavy-atom frame is a single conformer."""
+    has no parameters for them -- and of each atom's alternate locations only the one with
+    the highest occupancy is kept, so the heavy-atom frame is a single conformer."""
     residues = []
     cur = None
     skipped_het = set()
+    best_alt = best_altlocs(path)
     with open(path) as fh:
         for line in fh:
             if line.startswith("TER"):
@@ -92,11 +117,10 @@ def read_pdb_residues(path):
                 continue
             name = line[12:16].strip()
             altloc = line[16:17]
-            if altloc not in (" ", "") and cur is not None and \
-                    (cur.chain, cur.resseq, cur.icode) == (line[21:22].strip(), line[22:26].strip(),
-                                                           line[26:27].strip()) and \
-                    any(a["name"] == name for a in cur.atoms):
-                continue                                   # later alternate location
+            if altloc not in (" ", ""):
+                akey = (line[21:22].strip(), line[22:26].strip(), line[26:27].strip(), name)
+                if best_alt.get(akey, altloc) != altloc:
+                    continue                               # not the dominant conformer
             resname = line[17:20].strip()
             chain = line[21:22].strip()
             resseq = line[22:26].strip()
